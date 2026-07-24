@@ -1,0 +1,18 @@
+@inject AspNetJsonEngine.Services.IContentService Content
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var seo = await Content.GetSeoAsync(path);
+    var headerWidgets = await Content.GetWidgetsAsync("Header", path);
+    var afterContentWidgets = await Content.GetWidgetsAsync("AfterContent", path);
+    var title = seo?.Title ?? (ViewData["Title"] as string ?? "Json Engine");
+}
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>@title</title>
+@if (!string.IsNullOrWhiteSpace(seo?.Description)) { <meta name="description" content="@seo.Description" /> }
+<link rel="stylesheet" href="~/css/site.css" /></head>
+<body><header><a asp-page="/Index">Json Engine</a> <a asp-page="/About">О нас</a> <a asp-page="/Contacts">Контакты</a></header>
+@foreach (var widget in headerWidgets) { @Html.Raw(widget.Html) }
+<main>@RenderBody()</main>
+@foreach (var widget in afterContentWidgets) { @Html.Raw(widget.Html) }
+</body></html>

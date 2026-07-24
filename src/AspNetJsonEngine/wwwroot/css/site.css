@@ -1,0 +1,1 @@
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 50rem; line-height: 1.5; } header { display: flex; gap: 1rem; margin-bottom: 1.5rem; } .widget { padding: .75rem; margin: 1rem 0; background: #eef5ff; border-left: 3px solid #3678c8; }
