@@ -1,0 +1,5 @@
+@model WidgetZoneViewModel
+@foreach (var widget in Model.Widgets)
+{
+    @Html.Raw(widget.Html)
+}

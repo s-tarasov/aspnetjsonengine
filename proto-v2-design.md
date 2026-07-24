@@ -267,7 +267,7 @@ A View Component used by a zone:
 - should receive already-selected data when it represents the same SEO/widget content pipeline;
 - is justified for independently testable UI behavior, not for a simple loop over widgets.
 
-The default `Seo`, `Header`, and `AfterContent` zones use direct partials because they do not need component activation, result execution, or an additional MVC view buffer.
+`Seo` and `AfterContent` use direct partials. The prototype intentionally implements `_Header.cshtml` as a host partial for `HeaderViewComponent`; this keeps a real View Component path covered end to end. The component receives the already-selected `WidgetZoneViewModel`, observes `IRenderExecutionContext.CancellationToken`, and returns its default component view. A production zone that does not need component behavior may use the lower-overhead direct-partial form.
 
 ## 8. Razor rendering adapter
 

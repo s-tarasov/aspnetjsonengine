@@ -12,7 +12,7 @@ public sealed class RazorZoneRendererTests(RenderApiWebApplicationFactory factor
     : IClassFixture<RenderApiWebApplicationFactory>
 {
     [Fact]
-    public async Task Seo_is_encoded_and_trusted_widgets_are_not()
+    public async Task Seo_is_encoded_and_header_view_component_preserves_trusted_widgets()
     {
         using var scope = factory.Services.CreateScope();
         var renderer = scope.ServiceProvider.GetRequiredService<IRazorZoneRenderer>();
