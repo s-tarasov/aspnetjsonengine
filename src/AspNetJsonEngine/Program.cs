@@ -3,7 +3,7 @@ using AspNetJsonEngine.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddRazorPages();
+builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ContentDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Content") ?? "Data Source=content.db"));
 builder.Services.AddScoped<IUrlPatternMatcher, UrlPatternMatcher>();
@@ -19,7 +19,7 @@ using (var scope = app.Services.CreateScope())
 
 app.UseStaticFiles();
 app.UseRouting();
-app.MapRazorPages();
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 app.Run();
 
 public partial class Program;

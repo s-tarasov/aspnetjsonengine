@@ -11,7 +11,7 @@
 <title>@title</title>
 @if (!string.IsNullOrWhiteSpace(seo?.Description)) { <meta name="description" content="@seo.Description" /> }
 <link rel="stylesheet" href="~/css/site.css" /></head>
-<body><header><a asp-page="/Index">Json Engine</a> <a asp-page="/About">О нас</a> <a asp-page="/Contacts">Контакты</a></header>
+<body><header><a asp-controller="Home" asp-action="Index">Json Engine</a> <a asp-controller="Home" asp-action="About">О нас</a> <a asp-controller="Home" asp-action="Contacts">Контакты</a></header>
 @foreach (var widget in headerWidgets) { @Html.Raw(widget.Html) }
 <main>@RenderBody()</main>
 @foreach (var widget in afterContentWidgets) { @Html.Raw(widget.Html) }

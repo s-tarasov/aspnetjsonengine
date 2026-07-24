@@ -1,6 +1,6 @@
 # Проект
 
-`AspNetJsonEngine` — прототип на ASP.NET Core 10 с Razor Pages, SQLite и EF Core. Публичные страницы `/`, `/about` и `/contacts` используют общий layout: он выбирает из БД HTML-виджеты по зоне и URL-шаблонам, а также SEO title и description. Данные создаются миграцией и idempotent seed при запуске; тесты покрывают matcher, выборку контента и рендеринг страниц.
+`AspNetJsonEngine` — прототип на ASP.NET Core 10 MVC с SQLite и EF Core. Публичные страницы `/`, `/about` и `/contacts` используют общий layout: он выбирает из БД HTML-виджеты по зоне и URL-шаблонам, а также SEO title и description. Данные создаются миграцией и idempotent seed при запуске; тесты покрывают matcher, выборку контента и рендеринг страниц.
 
 # Render API
 
