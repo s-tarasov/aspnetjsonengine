@@ -1,3 +1,7 @@
+# Проект
+
+`AspNetJsonEngine` — прототип на ASP.NET Core 10 с Razor Pages, SQLite и EF Core. Публичные страницы `/`, `/about` и `/contacts` используют общий layout: он выбирает из БД HTML-виджеты по зоне и URL-шаблонам, а также SEO title и description. Данные создаются миграцией и idempotent seed при запуске; тесты покрывают matcher, выборку контента и рендеринг страниц.
+
 # Render API
 
 `renderapi` is an independent ASP.NET Core minimal API project that provides a stub for HTML rendering.
