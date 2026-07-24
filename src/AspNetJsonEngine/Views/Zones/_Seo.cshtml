@@ -1,0 +1,6 @@
+@model SeoZoneViewModel
+<title>@Model.Title</title>
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <meta name="description" content="@Model.Description" />
+}

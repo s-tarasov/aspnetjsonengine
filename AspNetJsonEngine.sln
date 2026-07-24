@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AspNetJsonEngine.Tests", "t
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RenderApi", "renderapi\RenderApi.csproj", "{B2F4EA72-0B86-4CC0-BD6E-BA3BFE6F8C9A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AspNetJsonEngine.Benchmarks", "benchmarks\AspNetJsonEngine.Benchmarks\AspNetJsonEngine.Benchmarks.csproj", "{D7A2818B-8809-43A8-B176-1856850F60D0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,5 +28,9 @@ Global
 		{B2F4EA72-0B86-4CC0-BD6E-BA3BFE6F8C9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B2F4EA72-0B86-4CC0-BD6E-BA3BFE6F8C9A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B2F4EA72-0B86-4CC0-BD6E-BA3BFE6F8C9A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7A2818B-8809-43A8-B176-1856850F60D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7A2818B-8809-43A8-B176-1856850F60D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7A2818B-8809-43A8-B176-1856850F60D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7A2818B-8809-43A8-B176-1856850F60D0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
