@@ -97,9 +97,12 @@ internal sealed class RazorRenderHttpContent<TModel> : HttpContent
             writer.WriteStartObject();
             writer.WritePropertyName("data");
             JsonSerializer.Serialize(writer, _data, _jsonTypeInfo);
-            writer.Flush();
             CheckRequestLimit(writer, null);
-            await FlushPipeAsync(pipe, cancellationToken);
+            if (pipe.UnflushedBytes + writer.BytesPending >= PipeFlushThreshold)
+            {
+                writer.Flush();
+                await FlushPipeAsync(pipe, cancellationToken);
+            }
 
             writer.WriteStartObject("zones");
             foreach (var zone in _zones)
@@ -149,24 +152,29 @@ internal sealed class RazorRenderHttpContent<TModel> : HttpContent
                         writer.WriteStringValueSegment(
                             source.AsSpan().Slice(offset, count),
                             isFinalSegment: false);
-                        writer.Flush();
                         CheckRequestLimit(writer, zone.Name);
 
-                        if (pipe.UnflushedBytes >= PipeFlushThreshold)
+                        if (pipe.UnflushedBytes + writer.BytesPending >= PipeFlushThreshold)
+                        {
+                            writer.Flush();
                             await FlushPipeAsync(pipe, cancellationToken);
+                        }
                     }
                 }
 
                 writer.WriteStringValueSegment(ReadOnlySpan<char>.Empty, isFinalSegment: true);
-                writer.Flush();
                 CheckRequestLimit(writer, zone.Name);
-                await FlushPipeAsync(pipe, cancellationToken);
+                if (pipe.UnflushedBytes + writer.BytesPending >= PipeFlushThreshold)
+                {
+                    writer.Flush();
+                    await FlushPipeAsync(pipe, cancellationToken);
+                }
             }
 
             writer.WriteEndObject();
             writer.WriteEndObject();
-            writer.Flush();
             CheckRequestLimit(writer, null);
+            writer.Flush();
             await FlushPipeAsync(pipe, cancellationToken);
             RenderTelemetry.RequestBytes.Record(
                 writer.BytesCommitted,

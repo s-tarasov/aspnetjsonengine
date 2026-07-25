@@ -408,7 +408,7 @@ protected override Task SerializeToStreamAsync(
 write start object
 write property name "data"
 serialize typed page model using JsonTypeInfo<TModel>
-Flush Utf8JsonWriter, check MaxRequestBytes, and await PipeWriter.FlushAsync
+check MaxRequestBytes; flush only if pending plus unflushed bytes reaches 32 KiB
 write start object property "zones"
 
 for each zone plan in deterministic order:
@@ -418,12 +418,12 @@ for each zone plan in deterministic order:
     write zone property name
     for each source and each 2,048-char slice:
         WriteStringValueSegment(slice, isFinalSegment: false)
-        synchronously Flush Utf8JsonWriter into PipeWriter
         check MaxRequestBytes
-        when PipeWriter.UnflushedBytes reaches 32 KiB:
+        when Utf8JsonWriter.BytesPending plus PipeWriter.UnflushedBytes reaches 32 KiB:
+            synchronously Flush Utf8JsonWriter into PipeWriter
             await PipeWriter.FlushAsync
     WriteStringValueSegment(empty span, isFinalSegment: true)
-    Flush Utf8JsonWriter and await PipeWriter.FlushAsync
+    check MaxRequestBytes and apply the same conditional flush
     dispose zone buffer
 
 write end zones object
@@ -436,7 +436,7 @@ complete PipeWriter without closing supplied stream
 
 Calling `WriteStringValueSegment(ReadOnlySpan<char>.Empty, true)` terminates the current JSON string and also correctly represents an empty zone. All segments of a zone use the UTF-16 overload; UTF-16 and UTF-8 segment overloads are never mixed within one string.
 
-After every source slice, `Utf8JsonWriter.Flush()` only advances pending JSON bytes into the `PipeWriter`; it does not perform network I/O. When `PipeWriter.UnflushedBytes` reaches 32 KiB, and after each completed zone, `PipeWriter.FlushAsync(linkedToken)` provides asynchronous network backpressure. This bounds both the JSON writer's contiguous size request and unflushed pipe retention. The code treats canceled or prematurely completed `FlushResult` as failure and checks cancellation before and after every await.
+After every source slice, the threshold uses `Utf8JsonWriter.BytesPending + PipeWriter.UnflushedBytes`, so pending bytes do not need to be committed merely to measure buffered output. When that sum reaches 32 KiB, `Utf8JsonWriter.Flush()` advances pending JSON bytes into the pipe and `PipeWriter.FlushAsync(linkedToken)` provides asynchronous network backpressure. Small zones remain batched across zone boundaries; the final JSON document is flushed unconditionally. This bounds both the JSON writer's contiguous size request and unflushed pipe retention. The code treats canceled or prematurely completed `FlushResult` as failure and checks cancellation before and after every await.
 
 Lifecycle is explicit:
 

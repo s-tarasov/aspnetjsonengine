@@ -12,7 +12,10 @@ public sealed class RazorRenderHttpContentTests
     [Fact]
     public async Task Produces_segmented_zone_strings_that_round_trip()
     {
-        var boundaryText = new string('a', 2_047) + "😀" + "\\\"\r\nПривет\u0301";
+        var boundaryText = new string('a', 2_047)
+            + "😀"
+            + new string('b', 40_000)
+            + "\\\"\r\nПривет\u0301";
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["Seo"] = boundaryText,
@@ -85,7 +88,7 @@ public sealed class RazorRenderHttpContentTests
             new RenderApiOptions
             {
                 BaseAddress = "http://renderapi",
-                MaxZoneChars = 10_000,
+                MaxZoneChars = 1_000_000,
                 MaxSourceDescriptors = 100,
                 MaxRequestBytes = maxRequestBytes
             });
