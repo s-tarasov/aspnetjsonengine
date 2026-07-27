@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -8,10 +9,9 @@ namespace AspNetJsonEngine.Rendering;
 
 public interface IRazorZoneRenderer
 {
-    Task RenderAsync(
+    Task<string> RenderAsync(
         ActionContext actionContext,
         ZoneRenderPlan zone,
-        TextWriter output,
         CancellationToken cancellationToken);
 }
 
@@ -20,15 +20,13 @@ internal sealed class RazorZoneRenderer(
     IModelMetadataProvider metadataProvider,
     ITempDataProvider tempDataProvider) : IRazorZoneRenderer
 {
-    public async Task RenderAsync(
+    public async Task<string> RenderAsync(
         ActionContext actionContext,
         ZoneRenderPlan zone,
-        TextWriter output,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(actionContext);
         ArgumentNullException.ThrowIfNull(zone);
-        ArgumentNullException.ThrowIfNull(output);
         cancellationToken.ThrowIfCancellationRequested();
 
         var viewResult = viewEngine.GetView(
@@ -53,6 +51,7 @@ internal sealed class RazorZoneRenderer(
             Model = zone.Model
         };
         var tempData = new TempDataDictionary(actionContext.HttpContext, tempDataProvider);
+        using var output = new StringWriter(CultureInfo.InvariantCulture);
         var viewContext = new ViewContext(
             actionContext,
             view,
@@ -63,5 +62,6 @@ internal sealed class RazorZoneRenderer(
 
         await view.RenderAsync(viewContext);
         cancellationToken.ThrowIfCancellationRequested();
+        return output.ToString();
     }
 }

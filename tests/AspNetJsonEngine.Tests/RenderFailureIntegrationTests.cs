@@ -66,7 +66,7 @@ public sealed class RenderFailureIntegrationTests(RenderApiWebApplicationFactory
             services.RemoveAll<IRazorZoneRenderer>();
             services.AddSingleton<IRazorZoneRenderer, ThrowingZoneRenderer>();
             services.RemoveAll<IRenderApiClient>();
-            services.AddSingleton<IRenderApiClient, WrappingSerializationClient>();
+            services.AddSingleton<IRenderApiClient, UnexpectedRenderApiClient>();
         });
 
         var response = await client.GetAsync("/");
@@ -109,31 +109,19 @@ public sealed class RenderFailureIntegrationTests(RenderApiWebApplicationFactory
 
     private sealed class ThrowingZoneRenderer : IRazorZoneRenderer
     {
-        public Task RenderAsync(
+        public Task<string> RenderAsync(
             ActionContext actionContext,
             ZoneRenderPlan zone,
-            TextWriter output,
             CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Test Razor failure.");
     }
 
-    private sealed class WrappingSerializationClient : IRenderApiClient
+    private sealed class UnexpectedRenderApiClient : IRenderApiClient
     {
-        public async Task<HttpResponseMessage> SendAsync(
+        public Task<HttpResponseMessage> SendAsync(
             string pageName,
             HttpContent content,
-            CancellationToken cancellationToken)
-        {
-            try
-            {
-                await content.CopyToAsync(new MemoryStream(), cancellationToken);
-            }
-            catch (Exception exception)
-            {
-                throw new HttpRequestException("Wrapped content serialization failure.", exception);
-            }
-
-            throw new InvalidOperationException("The failing renderer unexpectedly succeeded.");
-        }
+            CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("RenderAPI must not be called after a local Razor failure.");
     }
 }

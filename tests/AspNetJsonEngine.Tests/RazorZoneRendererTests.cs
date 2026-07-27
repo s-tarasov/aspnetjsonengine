@@ -25,20 +25,17 @@ public sealed class RazorZoneRendererTests(RenderApiWebApplicationFactory factor
             new RouteData(),
             new ActionDescriptor());
 
-        using var seoOutput = new StringWriter();
-        await renderer.RenderAsync(
+        var seo = await renderer.RenderAsync(
             actionContext,
             new ZoneRenderPlan(
                 "Seo",
                 "/Views/Zones/_Seo.cshtml",
                 new SeoZoneViewModel("<b>&", "\"quoted\"")),
-            seoOutput,
             CancellationToken.None);
-        Assert.Contains("<title>&lt;b&gt;&amp;</title>", seoOutput.ToString());
-        Assert.Contains("content=\"&quot;quoted&quot;\"", seoOutput.ToString());
+        Assert.Contains("<title>&lt;b&gt;&amp;</title>", seo);
+        Assert.Contains("content=\"&quot;quoted&quot;\"", seo);
 
-        using var widgetOutput = new StringWriter();
-        await renderer.RenderAsync(
+        var header = await renderer.RenderAsync(
             actionContext,
             new ZoneRenderPlan(
                 "Header",
@@ -47,10 +44,9 @@ public sealed class RazorZoneRendererTests(RenderApiWebApplicationFactory factor
                 [
                     new HtmlWidget { Html = "<script>trusted()</script>" }
                 ])),
-            widgetOutput,
             CancellationToken.None);
-        Assert.Contains("<script>trusted()</script>", widgetOutput.ToString());
-        Assert.DoesNotContain("&lt;script&gt;", widgetOutput.ToString());
+        Assert.Contains("<script>trusted()</script>", header);
+        Assert.DoesNotContain("&lt;script&gt;", header);
     }
 
     [Fact]
@@ -66,17 +62,14 @@ public sealed class RazorZoneRendererTests(RenderApiWebApplicationFactory factor
             httpContext,
             new RouteData(),
             new ActionDescriptor());
-        using var output = new StringWriter();
-
-        await renderer.RenderAsync(
+        var html = await renderer.RenderAsync(
             actionContext,
             new ZoneRenderPlan(
                 "AfterContent",
                 "/Views/Zones/_AfterContent.cshtml",
                 new WidgetZoneViewModel([])),
-            output,
             CancellationToken.None);
 
-        Assert.Equal(string.Empty, output.ToString());
+        Assert.Equal(string.Empty, html);
     }
 }

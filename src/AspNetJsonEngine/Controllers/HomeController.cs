@@ -18,7 +18,6 @@ public sealed class HomeController : Controller
     {
         PageName = pageName,
         Data = default,
-        JsonTypeInfo = RenderJsonContext.Default.EmptyPageData,
         DefaultTitle = defaultTitle
     };
 }

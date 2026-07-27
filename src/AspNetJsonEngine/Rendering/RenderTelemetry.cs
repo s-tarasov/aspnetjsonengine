@@ -16,6 +16,4 @@ internal static class RenderTelemetry
         Meter.CreateHistogram<double>("renderapi.zone.duration", "ms");
     public static readonly Histogram<long> ZoneCharacters =
         Meter.CreateHistogram<long>("renderapi.zone.characters", "{character}");
-    public static readonly Histogram<long> RequestBytes =
-        Meter.CreateHistogram<long>("renderapi.request.bytes", "By");
 }

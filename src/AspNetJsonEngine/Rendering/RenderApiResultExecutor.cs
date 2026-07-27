@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using System.Net.Http.Json;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -49,15 +50,44 @@ internal sealed class RenderApiResultExecutor(
             ValidateZones(zones);
             activity?.SetTag("render.zone_count", zones.Count);
 
-            using var content = new RazorRenderHttpContent<TModel>(
-                result.PageName,
-                result.Data,
-                result.JsonTypeInfo,
-                zones,
-                zoneRenderer,
-                actionContext,
-                _options,
-                logger);
+            var renderedZones = new Dictionary<string, string>(
+                zones.Count,
+                StringComparer.Ordinal);
+            foreach (var zone in zones)
+            {
+                linkedToken.ThrowIfCancellationRequested();
+                var zoneStarted = Stopwatch.GetTimestamp();
+                string html;
+                try
+                {
+                    html = await zoneRenderer.RenderAsync(
+                        actionContext,
+                        zone,
+                        linkedToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception exception)
+                {
+                    throw new ZoneRenderingException(
+                        result.PageName,
+                        zone.Name,
+                        exception);
+                }
+
+                RenderTelemetry.ZoneDuration.Record(
+                    Stopwatch.GetElapsedTime(zoneStarted).TotalMilliseconds,
+                    new KeyValuePair<string, object?>("render.zone", zone.Name));
+                RenderTelemetry.ZoneCharacters.Record(
+                    html.Length,
+                    new KeyValuePair<string, object?>("render.zone", zone.Name));
+                renderedZones.Add(zone.Name, html);
+            }
+
+            var payload = new RenderApiRequest<TModel>(result.Data, renderedZones);
+            using var content = JsonContent.Create(payload, options: RenderJson.Options);
             using var upstreamResponse = await renderApiClient.SendAsync(
                 result.PageName,
                 content,
@@ -104,25 +134,19 @@ internal sealed class RenderApiResultExecutor(
             throw new ArgumentException("PageName must be a non-empty, bounded value without control characters.");
         if (string.IsNullOrWhiteSpace(result.DefaultTitle))
             throw new ArgumentException("DefaultTitle must not be empty.");
-        ArgumentNullException.ThrowIfNull(result.JsonTypeInfo);
-        if (result.JsonTypeInfo.Type != typeof(TModel))
-            throw new ArgumentException("JsonTypeInfo does not describe the page model type.");
     }
 
     private static void ValidateZones(IReadOnlyList<ZoneRenderPlan> zones)
     {
         ArgumentNullException.ThrowIfNull(zones);
         if (zones.Count != ReservedZoneNames.Length)
-            throw new InvalidOperationException("The V2 zone plan must contain exactly three reserved zones.");
+            throw new InvalidOperationException("The zone plan must contain exactly three reserved zones.");
 
-        var names = new HashSet<string>(StringComparer.Ordinal);
         for (var index = 0; index < zones.Count; index++)
         {
             var zone = zones[index] ?? throw new InvalidOperationException("A zone plan must not be null.");
             if (string.IsNullOrWhiteSpace(zone.Name) || zone.Name != ReservedZoneNames[index])
                 throw new InvalidOperationException("Reserved zones must use the configured names and order.");
-            if (!names.Add(zone.Name))
-                throw new InvalidOperationException($"Duplicate zone name '{zone.Name}'.");
             if (string.IsNullOrWhiteSpace(zone.PartialPath) || !zone.PartialPath.StartsWith("/", StringComparison.Ordinal))
                 throw new InvalidOperationException($"Zone '{zone.Name}' must use an absolute partial path.");
             ArgumentNullException.ThrowIfNull(zone.Model);
@@ -184,21 +208,7 @@ internal sealed class RenderApiResultExecutor(
             title = "Render operation timed out.";
             logger.LogWarning("Render deadline expired for page {Page}.", pageName);
         }
-        else if (FindException<RenderPayloadTooLargeException>(exception) is { } payloadException)
-        {
-            outcome = "payload_too_large";
-            statusCode = StatusCodes.Status500InternalServerError;
-            title = "Render operation failed.";
-            logger.LogError(
-                "Render payload limit {LimitKind} exceeded for page {Page}, zone {Zone}: {Observed} > {Limit}. Exception type: {ExceptionType}.",
-                payloadException.LimitKind,
-                pageName,
-                payloadException.ZoneName,
-                payloadException.ObservedSize,
-                payloadException.ConfiguredLimit,
-                exception.GetType().Name);
-        }
-        else if (FindException<ZoneRenderingException>(exception) is { } zoneException)
+        else if (exception is ZoneRenderingException zoneException)
         {
             outcome = "zone_error";
             statusCode = StatusCodes.Status500InternalServerError;
@@ -258,17 +268,5 @@ internal sealed class RenderApiResultExecutor(
                 ["correlationId"] = context.TraceIdentifier
             }).ExecuteAsync(context);
         return outcome;
-    }
-
-    private static TException? FindException<TException>(Exception exception)
-        where TException : Exception
-    {
-        for (Exception? current = exception; current is not null; current = current.InnerException)
-        {
-            if (current is TException match)
-                return match;
-        }
-
-        return null;
     }
 }

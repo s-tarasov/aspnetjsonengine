@@ -1,20 +1,27 @@
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AspNetJsonEngine.Rendering;
 
 public readonly record struct EmptyPageData;
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(EmptyPageData))]
-internal partial class RenderJsonContext : JsonSerializerContext;
+internal sealed record RenderApiRequest<TModel>(
+    TModel Data,
+    Dictionary<string, string> Zones);
+
+internal static class RenderJson
+{
+    public static JsonSerializerOptions Options { get; } = new(JsonSerializerDefaults.Web)
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+}
 
 public sealed class RenderApiResult<TModel> : IActionResult
 {
     public required string PageName { get; init; }
     public required TModel Data { get; init; }
-    public required JsonTypeInfo<TModel> JsonTypeInfo { get; init; }
     public required string DefaultTitle { get; init; }
 
     public Task ExecuteResultAsync(ActionContext context)

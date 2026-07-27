@@ -16,18 +16,15 @@ public sealed class RenderApiOptionsTests
     }
 
     [Fact]
-    public void Rejects_invalid_address_and_nonpositive_limits()
+    public void Rejects_invalid_address_and_nonpositive_timeout()
     {
         var result = new RenderApiOptionsValidator().Validate(null, new RenderApiOptions
         {
             BaseAddress = "relative",
-            EndToEndTimeout = TimeSpan.Zero,
-            MaxZoneChars = 0,
-            MaxSourceDescriptors = 0,
-            MaxRequestBytes = 0
+            EndToEndTimeout = TimeSpan.Zero
         });
 
         Assert.True(result.Failed);
-        Assert.Equal(5, result.Failures.Count());
+        Assert.Equal(2, result.Failures.Count());
     }
 }

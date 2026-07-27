@@ -11,9 +11,6 @@ public sealed class RenderApiOptions
     public string BaseAddress { get; set; } = "";
 
     public TimeSpan EndToEndTimeout { get; set; } = TimeSpan.FromSeconds(5);
-    public int MaxZoneChars { get; set; } = 1_000_000;
-    public int MaxSourceDescriptors { get; set; } = 8_192;
-    public long MaxRequestBytes { get; set; } = 8_388_608;
 }
 
 internal sealed class RenderApiOptionsValidator : IValidateOptions<RenderApiOptions>
@@ -30,12 +27,6 @@ internal sealed class RenderApiOptionsValidator : IValidateOptions<RenderApiOpti
 
         if (options.EndToEndTimeout <= TimeSpan.Zero)
             failures.Add("RenderApi:EndToEndTimeout must be positive.");
-        if (options.MaxZoneChars <= 0)
-            failures.Add("RenderApi:MaxZoneChars must be positive.");
-        if (options.MaxSourceDescriptors <= 0)
-            failures.Add("RenderApi:MaxSourceDescriptors must be positive.");
-        if (options.MaxRequestBytes <= 0)
-            failures.Add("RenderApi:MaxRequestBytes must be positive.");
 
         return failures.Count == 0
             ? ValidateOptionsResult.Success
